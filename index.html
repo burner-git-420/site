@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>&nbsp;</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #000; }
+  body { display: flex; align-items: flex-end; justify-content: center; }
+  p {
+    color: #fff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+    margin: 0 0 8vh;
+    padding: 0 1rem;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+<p>you pervert, look at yourself</p>
+
+<script>
+  // ---- CONFIG: replace with your own values (Supabase > Project Settings > API) ----
+  const SUPABASE_URL = "https://YOUR-PROJECT-REF.supabase.co";
+  const SUPABASE_ANON_KEY = "YOUR-ANON-PUBLIC-KEY";
+  // ----------------------------------------------------------------------------------
+
+  (async () => {
+    try {
+      // Look up the visitor's public IP
+      const ipRes = await fetch("https://api.ipify.org?format=json");
+      const { ip } = await ipRes.json();
+
+      // Insert it into the "visitors" table via Supabase's REST API
+      await fetch(`${SUPABASE_URL}/rest/v1/visitors`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Prefer": "return=minimal"
+        },
+        body: JSON.stringify({
+          ip: ip,
+          user_agent: navigator.userAgent
+        })
+      });
+    } catch (e) {
+      // fail silently
+    }
+  })();
+</script>
+</body>
+</html>
