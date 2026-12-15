@@ -21,10 +21,8 @@
 <p>you pervert, look at yourself</p>
 
 <script>
-  // ---- CONFIG: replace with your own values (Supabase > Project Settings > API) ----
-const SUPABASE_URL = "https://defmcnrwlsdwwaozwjjq.supabase.co";
-  const SUPABASE_ANON_KEY = "sb_publishable_d9PtckKtTMl0E8CVWp-Keg_Wwz4XB7H"
-  // ----------------------------------------------------------------------------------
+  const SUPABASE_URL = "https://defmcnrwlsdwwaozwjjq.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_d9PtckKtTMl0E8CVWp-Keg_Wwz4XB7H";
 
   (async () => {
     try {
@@ -32,13 +30,12 @@ const SUPABASE_URL = "https://defmcnrwlsdwwaozwjjq.supabase.co";
       const ipRes = await fetch("https://api.ipify.org?format=json");
       const { ip } = await ipRes.json();
 
-      // Insert it into the "visitors" table via Supabase's REST API
-      await fetch(`${SUPABASE_URL}/rest/v1/visitors`, {
+      // Insert it into the "visitors" table
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/visitors`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
           "Prefer": "return=minimal"
         },
         body: JSON.stringify({
@@ -46,8 +43,10 @@ const SUPABASE_URL = "https://defmcnrwlsdwwaozwjjq.supabase.co";
           user_agent: navigator.userAgent
         })
       });
+
+      if (!res.ok) console.error("Supabase error:", res.status, await res.text());
     } catch (e) {
-      // fail silently
+      console.error("Failed:", e);
     }
   })();
 </script>
